@@ -131,5 +131,73 @@ E|-------------3-----------------------1-----------------------3-------|`,
             { section: 'Puente',   chordId: 'Dm', string: 4, fret: 0, finger: 0, strum: '↓', durationBeats: 2, tip: 'Re menor (Rem / Dm) — Solo desde la 4ª cuerda' },
             { section: 'Puente',   chordId: 'G',  string: 6, fret: 3, finger: 2, strum: '↑', durationBeats: 2, tip: 'Sol Mayor (Sol / G) — Resuelve de nuevo hacia Do Mayor' }
         ]
+    },
+    {
+        id: 'a_remar_rosendo',
+        title: 'A Remar',
+        artist: 'Rosendo',
+        genre: 'Rock Español / Balada Rock',
+        difficulty: 'Principiante',
+        tuning: 'Estándar (Mi La Re Sol Si Mi · E A D G B E)',
+        bpm: 54,
+        timeSignature: '6/8',
+        chords: ['Am', 'Em', 'G', 'D', 'C'],
+        strumPattern: ['↓', '•', '↓', '↓', '↓', '↑'],
+        strumDescription: 'Compás compuesto 6/8 con cadencia de vaivén (dos pulsos de 3 corcheas por compás, equivalentes a ~158 corcheas/min). Acentúa las corcheas 1 y 4 hacia abajo (↓) y enlaza la 6ª hacia arriba (↑) para preparar el siguiente acorde.',
+        description: 'Tema del álbum "Vergüenza Torera" (2013) en tonalidad de Mi menor (Mim / Em) y compás 6/8. Ideal para practicar cambios fluidos entre cinco acordes abiertos esenciales (Lam, Mim, Sol, Re y Do) con pulso ternario.',
+        tablature: `[Intro y Estrofa — 6/8 · Lam (Am) · Mim (Em) · Sol (G) · Re (D)]
+   Lam (Am)    Mim (Em)    Sol (G)     Re (D)
+e|-0-----------0-----------3-----------2-------|
+B|-1-----------0-----------0-----------3-------|
+G|-2-----------0-----------0-----------2-------|
+D|-2-----------2-----------0-----------0-------|
+A|-0-----------2-----------2-------------------|
+E|-------------0-----------3-------------------|
+
+[Pre-Estribillo — Do (C) · Mim (Em) · Do (C) · Sol (G) / Re (D)]
+   Do (C)      Mim (Em)    Do (C)      Sol (G)  Re (D)
+e|-0-----------0-----------0-----------3--------2---|
+B|-1-----------0-----------1-----------0--------3---|
+G|-0-----------0-----------0-----------0--------2---|
+D|-2-----------2-----------2-----------0--------0---|
+A|-3-----------2-----------3-----------2------------|
+E|-------------0-----------------------3------------|
+
+[Estribillo y Final — Do (C) · Lam (Am) · Re (D) · Mim (Em)]
+   Do (C)      Lam (Am)    Re (D)      Mim (Em)
+e|-0-----------0-----------2-----------0-------|
+B|-1-----------1-----------3-----------0-------|
+G|-0-----------2-----------2-----------0-------|
+D|-2-----------2-----------0-----------2-------|
+A|-3-----------0-----------------------2-------|
+E|-------------------------------------0-------|`,
+        notes: [
+            { section: 'Intro / Estrofa', chordId: 'Am', string: 5, fret: 0, finger: 0, strum: '↓', durationBeats: 1, tip: 'La menor (Lam / Am) — Primer pulso (1-2-3), rasguea desde la 5ª cuerda' },
+            { section: 'Intro / Estrofa', chordId: 'Am', string: 5, fret: 0, finger: 0, strum: '↑', durationBeats: 1, tip: 'Mantén Lam (Am) en el segundo pulso (4-5-6) y prepara el cambio a Mim' },
+            { section: 'Intro / Estrofa', chordId: 'Em', string: 6, fret: 0, finger: 0, strum: '↓', durationBeats: 1, tip: 'Mi menor (Mim / Em) — Rasgueo abierto de las 6 cuerdas en pulso fuerte' },
+            { section: 'Intro / Estrofa', chordId: 'Em', string: 6, fret: 0, finger: 0, strum: '↑', durationBeats: 1, tip: 'Deja resonar Mim (Em) y adelanta los dedos hacia Sol Mayor (G)' },
+            { section: 'Intro / Estrofa', chordId: 'G',  string: 6, fret: 3, finger: 2, strum: '↓', durationBeats: 1, tip: 'Sol Mayor (Sol / G) — Tónica firme en 6ª cuerda traste 3' },
+            { section: 'Intro / Estrofa', chordId: 'G',  string: 6, fret: 3, finger: 2, strum: '↑', durationBeats: 1, tip: 'Cierra el compás en Sol (G) con subida limpia hacia Re Mayor' },
+            { section: 'Intro / Estrofa', chordId: 'D',  string: 4, fret: 0, finger: 0, strum: '↓', durationBeats: 1, tip: 'Re Mayor (Re / D) — Rasgueo brillante solo desde la 4ª cuerda' },
+            { section: 'Intro / Estrofa', chordId: 'D',  string: 4, fret: 0, finger: 0, strum: '↑', durationBeats: 1, tip: 'Mantén el balanceo 6/8 en Re (D) para enlazar con el Pre-Estribillo' },
+
+            { section: 'Pre-Estribillo',  chordId: 'C',  string: 5, fret: 3, finger: 3, strum: '↓', durationBeats: 1, tip: 'Do Mayor (Do / C) — Tónica en 5ª traste 3, evita la 6ª cuerda' },
+            { section: 'Pre-Estribillo',  chordId: 'C',  string: 5, fret: 3, finger: 3, strum: '↑', durationBeats: 1, tip: 'Mantén Do (C) sonando claro en la segunda mitad del compás' },
+            { section: 'Pre-Estribillo',  chordId: 'Em', string: 6, fret: 0, finger: 0, strum: '↓', durationBeats: 1, tip: 'Mi menor (Mim / Em) — Suelta el dedo 1 y sube el 3 al traste 2 de la 4ª' },
+            { section: 'Pre-Estribillo',  chordId: 'Em', string: 6, fret: 0, finger: 0, strum: '↑', durationBeats: 1, tip: 'Prepara el regreso a Do Mayor (C) manteniendo el pulso constante' },
+            { section: 'Pre-Estribillo',  chordId: 'C',  string: 5, fret: 3, finger: 3, strum: '↓', durationBeats: 1, tip: 'Do Mayor (Do / C) — Entra con intensidad creciente' },
+            { section: 'Pre-Estribillo',  chordId: 'C',  string: 5, fret: 3, finger: 3, strum: '↑', durationBeats: 1, tip: 'Prepárate para el cambio rápido de medio compás: Sol (G) → Re (D)' },
+            { section: 'Pre-Estribillo',  chordId: 'G',  string: 6, fret: 3, finger: 2, strum: '↓', durationBeats: 1, tip: 'Sol Mayor (Sol / G) — Medio compás (3 corcheas: 1-2-3)' },
+            { section: 'Pre-Estribillo',  chordId: 'D',  string: 4, fret: 0, finger: 0, strum: '↓', durationBeats: 1, tip: 'Re Mayor (Re / D) — Medio compás (4-5-6), empuja directo al Estribillo' },
+
+            { section: 'Estribillo',      chordId: 'C',  string: 5, fret: 3, finger: 3, strum: '↓', durationBeats: 1, tip: 'Do Mayor (Do / C) — Arranque del estribillo con rasgueo abierto' },
+            { section: 'Estribillo',      chordId: 'C',  string: 5, fret: 3, finger: 3, strum: '↑', durationBeats: 1, tip: 'Mantén el dedo 1 fijo en 2ª traste 1 para pasar a Lam (Am) sin esfuerzo' },
+            { section: 'Estribillo',      chordId: 'Am', string: 5, fret: 0, finger: 0, strum: '↓', durationBeats: 1, tip: 'La menor (Lam / Am) — Solo mueve el dedo 3 a la 3ª cuerda traste 2' },
+            { section: 'Estribillo',      chordId: 'Am', string: 5, fret: 0, finger: 0, strum: '↑', durationBeats: 1, tip: 'Pulso 4-5-6 en Lam (Am), anticipa el triángulo de Re Mayor' },
+            { section: 'Estribillo',      chordId: 'D',  string: 4, fret: 0, finger: 0, strum: '↓', durationBeats: 1, tip: 'Re Mayor (Re / D) — Marca con decisión desde la 4ª cuerda' },
+            { section: 'Estribillo',      chordId: 'D',  string: 4, fret: 0, finger: 0, strum: '↑', durationBeats: 1, tip: 'Resuelve con fuerza hacia la tónica del tema: Mi menor (Mim / Em)' },
+            { section: 'Estribillo',      chordId: 'Em', string: 6, fret: 0, finger: 0, strum: '↓', durationBeats: 1, tip: 'Mi menor (Mim / Em) — Reposo del estribillo sobre las 6 cuerdas' },
+            { section: 'Estribillo',      chordId: 'Em', string: 6, fret: 0, finger: 0, strum: '↓', durationBeats: 1, tip: 'Cierra la vuelta en Mim (Em) dejando vibrar el acorde completo' }
+        ]
     }
 ];

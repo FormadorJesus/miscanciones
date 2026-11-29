@@ -8,6 +8,7 @@ import { renderSharedChrome } from '../components/navbar.js';
 import { renderChordDiagramSVG, renderSingleNoteDiagramSVG } from '../components/chord-diagram.js';
 import { getSongById } from '../core/storage.js';
 import { getChordById } from '../data/chords.js';
+import { TIME_SIGNATURES } from '../data/strumming.js';
 import {
     getMidiFromStringFret,
     getNoteInfoFromMidi,
@@ -199,7 +200,11 @@ function renderStrumPatternGrid() {
     container.innerHTML = '';
 
     const pattern = state.song.strumPattern || ['↓', '•', '↓', '↑', '•', '↑', '↓', '↑'];
-    const labels = ['1', 'y', '2', 'y', '3', 'y', '4', 'y'];
+    const tsConfig = TIME_SIGNATURES[state.song.timeSignature] || TIME_SIGNATURES['4/4'];
+    const labels = tsConfig?.stepLabels || ['1', 'y', '2', 'y', '3', 'y', '4', 'y'];
+    container.style.gridTemplateColumns = pattern.length === 6
+        ? 'repeat(3, minmax(0, 1fr))'
+        : 'repeat(4, minmax(0, 1fr))';
 
     pattern.forEach((symbol, i) => {
         const isActive = i === (state.strumSubBeatIndex % pattern.length);
@@ -301,7 +306,10 @@ function advanceStep(playSound = false) {
 
     if (playSound) {
         playStepAudio(state.song.notes[state.currentNoteIndex]);
-        playMetronomeTick(state.currentNoteIndex % 4 === 0 ? 'accent' : 'beat');
+        const accentInterval = state.song.timeSignature === '6/8' || state.song.timeSignature === '2/4'
+            ? 2
+            : (state.song.timeSignature === '3/4' ? 3 : 4);
+        playMetronomeTick(state.currentNoteIndex % accentInterval === 0 ? 'accent' : 'beat');
     }
 }
 
@@ -312,8 +320,11 @@ function startAutoPlay() {
     btn.className = 'btn btn-teal';
 
     const intervalMs = (60 / state.currentBpm) * 1000;
+    const accentInterval = state.song.timeSignature === '6/8' || state.song.timeSignature === '2/4'
+        ? 2
+        : (state.song.timeSignature === '3/4' ? 3 : 4);
     playStepAudio(state.song.notes[state.currentNoteIndex]);
-    playMetronomeTick(state.strumSubBeatIndex % 4 === 0 ? 'accent' : 'beat');
+    playMetronomeTick(state.currentNoteIndex % accentInterval === 0 ? 'accent' : 'beat');
 
     state.autoPlayTimer = setInterval(() => {
         if (!state.isAutoPlaying) return;
