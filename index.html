@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GuitarStudio Cloud | Repertorio y Entrenador de Guitarra Eléctrica</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        studio: {
+                            950: '#080a0f',
+                            900: '#10141e',
+                            800: '#181f2e',
+                            700: '#242e42'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #080a0f;
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+        @keyframes pulseBeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+        .beat-active {
+            animation: pulseBeat 0.18s ease-out;
+        }
+        /* Scrollbar estilizada para la pista de notas */
+        ::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #10141e;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #242e42;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #38bdf8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-cyan-500 selection:text-slate-950">
+
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+    <header class="border-b border-slate-800/90 bg-studio-900/95 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="showSongLibraryView()">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-emerald-400 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                    <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-extrabold text-lg text-white tracking-tight">GuitarStudio</h1>
+                        <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-700/50">GITHUB EDITION</span>
+                    </div>
+                    <p class="text-xs text-slate-400">Repertorio, Notas, Rasgueo y Ritmo para Guitarra Eléctrica</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+                <button id="backToLibraryBtn" onclick="showSongLibraryView()" class="hidden px-3.5 py-2 rounded-xl text-xs font-bold bg-studio-800 hover:bg-studio-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+                    ← Catálogo de Canciones
+                </button>
+                <button id="toggleMicBtn" onclick="toggleMicrophone()" class="px-4 py-2.5 rounded-xl font-bold text-xs bg-gradient-to-r from-cyan-400 to-emerald-400 hover:opacity-95 text-slate-950 shadow-lg transition cursor-pointer flex items-center gap-2">
+                    <span id="micStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-950"></span>
+                    <span id="micBtnText">Activar Micrófono</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-grow space-y-6">
+
+        <!-- Alerta de estado o micrófono -->
+        <div id="statusAlert" class="hidden rounded-xl bg-amber-950/90 border border-amber-500/40 px-4 py-3 text-amber-200 text-xs flex justify-between items-center">
+            <span id="statusAlertText"></span>
+            <button onclick="document.getElementById('statusAlert').classList.add('hidden')" class="font-bold ml-4 cursor-pointer">✕</button>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- VISTA 1: PÁGINA INICIAL - CATÁLOGO Y SELECCIÓN DE CANCIONES           -->
+        <!-- ===================================================================== -->
+        <section id="libraryView" class="space-y-6">
+            <div class="bg-studio-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <span class="text-xs font-mono font-bold text-emerald-400 uppercase tracking-wider">Repertorio de Práctica</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">Selecciona una Canción</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">Elige un tema para entrenar sus notas paso a paso, practicar el patrón de rasgueo y tocar al ritmo.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                    <input id="songSearchInput" type="text" placeholder="Buscar canción o grupo..." oninput="renderSongCatalog()" class="w-full sm:w-64 bg-studio-950 border border-slate-700 focus:border-cyan-400 outline-none rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500">
+                    <button onclick="openAddSongModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-studio-800 hover:bg-studio-700 text-cyan-300 border border-cyan-500/40 transition cursor-pointer whitespace-nowrap">
+                        + Importar / Ver JSON
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid de tarjetas de canciones -->
+            <div id="songCatalogGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- VISTA 2: ESTUDIO DE PRÁCTICA DE LA CANCIÓN SELECCIONADA               -->
+        <!-- ===================================================================== -->
+        <section id="practiceView" class="hidden space-y-6">
+
+            <!-- Cabecera de la canción y controles maestros de práctica -->
+            <div class="bg-studio-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 border-b border-slate-800 pb-4">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="practiceSongGenre" class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-700/50">Rock Español</span>
+                            <span id="practiceSongDifficulty" class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700/50">Intermedio</span>
+                            <span id="practiceSongTuning" class="text-[11px] font-mono text-slate-400">Afinación: Estándar (E A D G B E)</span>
+                        </div>
+                        <h2 id="practiceSongTitle" class="text-2xl sm:text-3xl font-black text-white mt-1.5">Pardao</h2>
+                        <p id="practiceSongArtist" class="text-sm font-semibold text-cyan-400">Los Suaves</p>
+                    </div>
+
+                    <!-- Modos de práctica -->
+                    <div class="flex flex-wrap items-center gap-2 bg-studio-950 p-1.5 rounded-2xl border border-slate-800">
+                        <button id="modeGuidedBtn" onclick="setPracticeMode('guided')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 transition cursor-pointer">
+                            🎯 Modo Guiado (Espera tu nota)
+                        </button>
+                        <button id="modeRhythmAutoBtn" onclick="setPracticeMode('rhythm')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer">
+                            🥁 Modo Ritmo + Metrónomo
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Barra de Control de Tempo (BPM), Reproducción y Detección -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center bg-studio-950 border border-slate-800 rounded-2xl p-4">
+                    <div class="md:col-span-5 space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-slate-400 uppercase">Velocidad / Tempo:</span>
+                            <div class="flex items-center gap-2">
+                                <span id="practiceBpmValue" class="font-mono text-xl font-black text-cyan-400">86</span>
+                                <span class="text-xs font-mono text-slate-400">BPM</span>
+                                <button onclick="resetSongDefaultBpm()" class="text-[10px] font-mono px-2 py-0.5 rounded bg-studio-800 text-slate-300 hover:text-white cursor-pointer">Original</button>
+                            </div>
+                        </div>
+                        <input id="practiceBpmSlider" type="range" min="40" max="180" step="1" value="86" oninput="updatePracticeBpm(this.value)" class="w-full accent-cyan-400 cursor-pointer h-2 bg-studio-900 rounded-lg">
+                    </div>
+
+                    <div class="md:col-span-7 flex flex-wrap items-center justify-start md:justify-end gap-2.5">
+                        <button id="playPauseAutoBtn" onclick="toggleAutoPlaySong()" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-cyan-500 hover:bg-cyan-400 text-slate-950 shadow-md transition cursor-pointer">
+                            ▶️ Iniciar Ritmo / Auto-Play
+                        </button>
+                        <button onclick="playCurrentNoteSound()" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-studio-800 hover:bg-studio-700 text-cyan-300 border border-slate-700 transition cursor-pointer">
+                            🔊 Oír Nota Actual
+                        </button>
+                        <button onclick="simulateCorrectNoteHit()" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-500/40 transition cursor-pointer">
+                            ✓ Simular Acierto
+                        </button>
+                        <button onclick="restartSongFromBeginning()" class="px-3 py-2.5 rounded-xl text-xs font-bold bg-studio-800 hover:bg-studio-700 text-slate-300 transition cursor-pointer" title="Reiniciar canción">
+                            ↺
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================================================================= -->
+            <!-- PANEL CENTRAL: NOTA QUE SE TOCA AHORA + PRÓXIMA NOTA + RASGUEO    -->
+            <!-- ================================================================= -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+                <!-- TARJETA 1: NOTA QUE SE ESTÁ TOCANDO EN ESTE MOMENTO -->
+                <div id="currentNotePanel" class="lg:col-span-5 bg-studio-900 border-2 border-cyan-400 rounded-2xl p-6 shadow-2xl flex flex-col justify-between space-y-5 relative overflow-hidden">
+                    <div class="flex justify-between items-center">
+                        <span class="px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 text-xs font-extrabold uppercase tracking-wide">
+                            🎯 Tocando Ahora
+                        </span>
+                        <span id="currentStepCounter" class="font-mono text-xs font-bold text-slate-400">Nota 1 / 16</span>
+                    </div>
+
+                    <div class="text-center space-y-2 py-2">
+                        <div id="currentSectionBadge" class="text-xs font-mono text-emerald-400 font-bold uppercase">Intro / Riff Principal</div>
+                        <div class="flex items-center justify-center gap-3">
+                            <span id="currentNoteSolfege" class="text-5xl sm:text-6xl font-black text-white tracking-tight">Mi</span>
+                            <span id="currentNoteAnglo" class="font-mono text-3xl sm:text-4xl font-black px-3.5 py-1.5 rounded-2xl bg-cyan-400 text-slate-950 shadow-lg">E2</span>
+                        </div>
+                        <div id="currentNotePositionText" class="text-base sm:text-lg font-extrabold text-cyan-300 pt-1">
+                            6ª Cuerda (Mi grave) • Traste 0 (Al aire)
+                        </div>
+                        <p id="currentNoteTechniqueTip" class="text-xs text-slate-400 bg-studio-950 px-3 py-2 rounded-xl border border-slate-800 inline-block">
+                            Golpe firme hacia abajo con púa (Palm Mute ligero)
+                        </p>
+                    </div>
+
+                    <!-- Monitor en tiempo real de lo que escucha el micrófono -->
+                    <div class="bg-studio-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between text-xs font-mono">
+                        <span class="text-slate-400">Micrófono detecta:</span>
+                        <span id="liveMicDetectedNote" class="font-bold text-emerald-400">Esperando sonido...</span>
+                    </div>
+                </div>
+
+                <!-- TARJETA 2: PRÓXIMA NOTA (ANTICIPACIÓN VISUAL) -->
+                <div class="lg:col-span-4 bg-studio-900 border-2 border-dashed border-slate-700 rounded-2xl p-6 shadow-xl flex flex-col justify-between space-y-5">
+                    <div class="flex justify-between items-center">
+                        <span class="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold uppercase tracking-wide">
+                            ⏭️ Próxima Nota
+                        </span>
+                        <span class="font-mono text-[11px] text-slate-500">Prepara los dedos</span>
+                    </div>
+
+                    <div class="text-center space-y-2 py-2">
+                        <div id="nextSectionBadge" class="text-xs font-mono text-slate-400">Siguiente paso</div>
+                        <div class="flex items-center justify-center gap-3">
+                            <span id="nextNoteSolfege" class="text-4xl font-black text-slate-200">Sol</span>
+                            <span id="nextNoteAnglo" class="font-mono text-2xl font-black px-3 py-1 rounded-xl bg-studio-950 text-amber-300 border border-amber-500/40">G2</span>
+                        </div>
+                        <div id="nextNotePositionText" class="text-sm font-bold text-slate-300 pt-1">
+                            6ª Cuerda • Traste 3
+                        </div>
+                        <p id="nextNoteTechniqueTip" class="text-xs text-slate-500">
+                            Dedo 2 (Medio) en el traste 3
+                        </p>
+                    </div>
+
+                    <div class="bg-studio-950/70 border border-slate-800/80 rounded-xl p-3 text-center text-[11px] text-slate-400">
+                        Mantén la vista en la próxima posición para enlazar las notas sin pausas.
+                    </div>
+                </div>
+
+                <!-- TARJETA 3: ENTRENADOR DE RASGUEO Y PULSO (1 - 2 - 3 - 4) -->
+                <div class="lg:col-span-3 bg-studio-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-extrabold uppercase text-emerald-400">🎸 Rasgueo & Compás</span>
+                            <span id="practiceTimeSignature" class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-studio-950 text-slate-300 border border-slate-800">4/4</span>
+                        </div>
+                        <p id="practiceStrumDescription" class="text-xs text-slate-400 leading-relaxed">
+                            Alterna púa abajo en tiempos fuertes y arriba en contratiempos.
+                        </p>
+                    </div>
+
+                    <!-- Indicador visual de dirección de púa actual -->
+                    <div class="bg-studio-950 border border-slate-800 rounded-2xl p-4 text-center space-y-1">
+                        <span class="text-[10px] font-mono uppercase text-slate-400 block">Dirección de Púa Ahora</span>
+                        <div id="activeStrumArrowBig" class="font-mono text-5xl font-black text-cyan-400 leading-none py-1">↓</div>
+                        <span id="activeStrumLabelText" class="text-xs font-bold text-slate-300 block">Rasgueo hacia ABAJO</span>
+                    </div>
+
+                    <!-- Patrón completo de 8 subdivisiones (1 & 2 & 3 & 4 &) -->
+                    <div>
+                        <span class="text-[10px] font-mono uppercase text-slate-500 block mb-1.5">Patrón Rítmico del Compás:</span>
+                        <div id="strumPatternGrid" class="grid grid-cols-4 gap-1.5"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================================================================= -->
+            <!-- PISTA COMPLETA DE TODAS LAS NOTAS DE LA CANCIÓN + TABLATURA       -->
+            <!-- ================================================================= -->
+            <div class="bg-studio-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-5">
+                <div class="flex flex-wrap justify-between items-center gap-3">
+                    <div>
+                        <h3 class="text-base font-extrabold text-white">🎼 Todas las Notas de la Canción (Haz clic en cualquier nota para saltar a ella)</h3>
+                        <p class="text-xs text-slate-400">Progreso actual de la secuencia completa:</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-36 h-2.5 bg-studio-950 rounded-full overflow-hidden border border-slate-800">
+                            <div id="songProgressBar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 w-0 transition-all duration-200"></div>
+                        </div>
+                        <span id="songProgressPctText" class="font-mono text-xs font-bold text-cyan-300">0%</span>
+                    </div>
+                </div>
+
+                <!-- Contenedor horizontal / rejilla con TODAS las notas de la canción -->
+                <div id="allSongNotesTrack" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2.5 max-h-72 overflow-y-auto pr-1"></div>
+
+                <!-- Tablatura y notas de referencia de la canción -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-3 border-t border-slate-800">
+                    <div class="lg:col-span-7 bg-studio-950 border border-slate-800 rounded-xl p-4">
+                        <span class="text-xs font-bold text-cyan-400 uppercase block mb-2">Tablatura de Referencia (TAB):</span>
+                        <pre id="practiceSongTablature" class="font-mono text-xs text-slate-300 overflow-x-auto leading-relaxed"></pre>
+                    </div>
+                    <div class="lg:col-span-5 bg-studio-950 border border-slate-800 rounded-xl p-4 space-y-2">
+                        <span class="text-xs font-bold text-emerald-400 uppercase block">Notas y Consejos del Tema:</span>
+                        <p id="practiceSongNotesSummary" class="text-xs text-slate-300 leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL PARA VER ESTRUCTURA JSON E IMPORTAR NUEVAS CANCIONES (ANTIGRAVITY) -->
+    <div id="jsonModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-studio-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <h3 class="text-lg font-extrabold text-white">Formato JSON para Antigravity / Importar Canción</h3>
+                <button onclick="closeAddSongModal()" class="text-slate-400 hover:text-white font-bold cursor-pointer">✕</button>
+            </div>
+            <p class="text-xs text-slate-300">
+                Puedes pedirle a <strong>Antigravity</strong> que añada canciones directamente en la constante <code class="text-cyan-400">SONGS_DATABASE</code> de este archivo <code class="text-cyan-400">index.html</code>, o pegar aquí un objeto JSON de canción para probarlo al instante:
+            </p>
+            <textarea id="jsonSongInput" rows="10" class="w-full bg-studio-950 border border-slate-700 rounded-xl p-3 font-mono text-xs text-cyan-300 outline-none focus:border-cyan-400"></textarea>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeAddSongModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-studio-800 text-slate-300 cursor-pointer">Cerrar</button>
+                <button onclick="importCustomJsonSong()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 cursor-pointer">Cargar Canción en la App</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="border-t border-slate-800 bg-studio-950 py-4 px-6 text-center text-xs text-slate-500">
+        GuitarStudio Cloud • Diseñado para GitHub Pages y edición modular con Antigravity
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * BASE DE DATOS DE CANCIONES (SONGS_DATABASE)
+         * ============================================================================
+         * INSTRUCCIÓN PARA ANTIGRAVITY:
+         * Para añadir nuevas canciones, agrega nuevos objetos a este array `SONGS_DATABASE`
+         * respetando estrictamente las mismas propiedades:
+         * - id: string único (ej. "dolores_se_llamaba_lola")
+         * - title: string (Título de la canción)
+         * - artist: string (Banda o artista)
+         * - genre: string (Género musical)
+         * - difficulty: string ("Principiante", "Intermedio", "Avanzado")
+         * - tuning: string (ej. "Estándar (E A D G B E)")
+         * - bpm: number (Tempo por defecto en pulsaciones por minuto)
+         * - timeSignature: string (ej. "4/4")
+         * - strumPattern: array de strings con direcciones ("↓", "↑", "•")
+         * - strumDescription: string (Explicación del rasgueo)
+         * - description: string (Consejos para tocar el tema)
+         * - tablature: string (Tablatura ASCII formateada)
+         * - notes: array de objetos, cada uno con:
+         *     {
+         *       section: string (ej. "Intro", "Estrofa", "Estribillo"),
+         *       string: number (Cuerda de 1 [más aguda] a 6 [más grave]),
+         *       fret: number (Número de traste, 0 = al aire),
+         *       finger: number (Dedo recomendado: 0 al aire, 1 Índice, 2 Medio, 3 Anular, 4 Meñique),
+         *       strum: string ("↓" abajo, "↑" arriba),
+         *       durationBeats: number (Duración en tiempos, ej. 1, 0.5, 2),
+         *       tip: string (Indicación breve de ejecución)
+         *     }
+         * ============================================================================
+         */
+        const SONGS_DATABASE = [
+            {
+                id: "pardao_los_suaves",
+                title: "Pardao",
+                artist: "Los Suaves",
+                genre: "Rock Español / Hard Rock",
+                difficulty: "Intermedio",
+                tuning: "Estándar (E A D G B E)",
+                bpm: 88,
+                timeSignature: "4/4",
+                strumPattern: ["↓", "•", "↓", "↑", "•", "↑", "↓", "↑"],
+                strumDescription: "Comienza marcando las notas graves del riff con púa hacia abajo (↓) con ligero Palm Mute y abre el rasgueo en los acordes de quinta (Em - G - D - A).",
+                description: "Clásico inmortal de Los Suaves. Combina un arpegio/riff melódico en las cuerdas graves (Mi menor) con una progresión potente de acordes de rock (Mi menor, Sol Mayor, Re Mayor, La Mayor).",
+                tablature:
+`[Riff Intro / Melodía Principal - Em]
+e|---------------------------------|---------------------------------|
+B|---------------------------------|---------------------------------|
+G|---------------------------------|---------------------------------|
+D|---------2---0-------------------|---------2---0-------------------|
+A|-----2-----------2---0-----------|-----2-----------2---3---2---0---|
+E|-0-----------------------3---2---|-0-------------------------------|
+
+[Progresión Base Estrofa / Estribillo]
+   Em          G           D           A
+e|-0-----------3-----------2-----------0-------|
+B|-0-----------0-----------3-----------2-------|
+G|-0-----------0-----------2-----------2-------|
+D|-2-----------0-----------0-----------2-------|
+A|-2-----------2-----------------------0-------|
+E|-0-----------3-------------------------------|`,
+                notes: [
+                    { section: "Riff Intro", string: 6, fret: 0, finger: 0, strum: "↓", durationBeats: 1, tip: "6ª cuerda al aire (Mi2), deja resonar" },
+                    { section: "Riff Intro", string: 5, fret: 2, finger: 1, strum: "↓", durationBeats: 0.5, tip: "Dedo 1 (Índice) en 5ª cuerda, traste 2 (Si2)" },
+                    { section: "Riff Intro", string: 4, fret: 2, finger: 2, strum: "↓", durationBeats: 0.5, tip: "Dedo 2 (Medio) en 4ª cuerda, traste 2 (Mi3)" },
+                    { section: "Riff Intro", string: 4, fret: 0, finger: 0, strum: "↑", durationBeats: 1, tip: "Levanta dedo 2: 4ª cuerda al aire (Re3)" },
+                    { section: "Riff Intro", string: 5, fret: 2, finger: 1, strum: "↓", durationBeats: 0.5, tip: "Vuelve a 5ª cuerda, traste 2 (Si2)" },
+                    { section: "Riff Intro", string: 5, fret: 0, finger: 0, strum: "↑", durationBeats: 0.5, tip: "5ª cuerda al aire (La2)" },
+                    { section: "Riff Intro", string: 6, fret: 3, finger: 2, strum: "↓", durationBeats: 0.5, tip: "Dedo 2 (Medio) en 6ª cuerda, traste 3 (Sol2)" },
+                    { section: "Riff Intro", string: 6, fret: 2, finger: 1, strum: "↑", durationBeats: 0.5, tip: "Dedo 1 (Índice) en 6ª cuerda, traste 2 (Fa#2)" },
+
+                    { section: "Riff Respuesta", string: 6, fret: 0, finger: 0, strum: "↓", durationBeats: 1, tip: "Repite inicio en 6ª cuerda al aire (Mi2)" },
+                    { section: "Riff Respuesta", string: 5, fret: 2, finger: 1, strum: "↓", durationBeats: 0.5, tip: "Dedo 1 en 5ª cuerda, traste 2 (Si2)" },
+                    { section: "Riff Respuesta", string: 4, fret: 2, finger: 2, strum: "↓", durationBeats: 0.5, tip: "Dedo 2 en 4ª cuerda, traste 2 (Mi3)" },
+                    { section: "Riff Respuesta", string: 4, fret: 0, finger: 0, strum: "↑", durationBeats: 1, tip: "4ª cuerda al aire (Re3)" },
+                    { section: "Riff Respuesta", string: 5, fret: 2, finger: 1, strum: "↓", durationBeats: 0.5, tip: "5ª cuerda, traste 2 (Si2)" },
+                    { section: "Riff Respuesta", string: 5, fret: 3, finger: 2, strum: "↑", durationBeats: 0.5, tip: "Sube a 5ª cuerda, traste 3 (Do3)" },
+                    { section: "Riff Respuesta", string: 5, fret: 2, finger: 1, strum: "↓", durationBeats: 0.5, tip: "Regresa a 5ª cuerda, traste 2 (Si2)" },
+                    { section: "Riff Respuesta", string: 5, fret: 0, finger: 0, strum: "↑", durationBeats: 0.5, tip: "Resuelve en 5ª cuerda al aire (La2)" },
+
+                    { section: "Acordes Base", string: 6, fret: 0, finger: 0, strum: "↓", durationBeats: 2, tip: "Acorde Mi Menor (Em) - Rasgueo abierto" },
+                    { section: "Acordes Base", string: 6, fret: 3, finger: 2, strum: "↓", durationBeats: 2, tip: "Acorde Sol Mayor (G) - Tónica en 6ª traste 3" },
+                    { section: "Acordes Base", string: 4, fret: 0, finger: 0, strum: "↓", durationBeats: 2, tip: "Acorde Re Mayor (D) - Tónica en 4ª al aire" },
+                    { section: "Acordes Base", string: 5, fret: 0, finger: 0, strum: "↓", durationBeats: 2, tip: "Acorde La Mayor (A) - Tónica en 5ª al aire" }
+                ]
+            }
+        ];
+
+        // ============================================================================
+        // CONSTANTES DE NOTAS Y CUERDAS DE GUITARRA ELÉCTRICA (AFINACIÓN ESTÁNDAR)
+        // ============================================================================
+        const NOTE_NAMES_ANGLO = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+        const NOTE_NAMES_SOLFEGE = ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
+        // Cuerda 1 (aguda) = E4 (64), Cuerda 2 = B3 (59), Cuerda 3 = G3 (55), Cuerda 4 = D3 (50), Cuerda 5 = A2 (45), Cuerda 6 (grave) = E2 (40)
+        const STRING_OPEN_MIDI = {
+            1: 64,
+            2: 59,
+            3: 55,
+            4: 50,
+            5: 45,
+            6: 40
+        };
+        const STRING_LABELS = {
+            1: "1ª Cuerda (Mi agudo)",
+            2: "2ª Cuerda (Si)",
+            3: "3ª Cuerda (Sol)",
+            4: "4ª Cuerda (Re)",
+            5: "5ª Cuerda (La)",
+            6: "6ª Cuerda (Mi grave)"
+        };
+
+        // ============================================================================
+        // ESTADO GLOBAL DE LA APLICACIÓN
+        // ============================================================================
+        const appState = {
+            currentSong: SONGS_DATABASE[0],
+            currentNoteIndex: 0,
+            practiceMode: 'guided', // 'guided' (espera a que toques la nota) | 'rhythm' (avanza al ritmo BPM)
+            currentBpm: 88,
+            isAutoPlaying: false,
+            autoPlayTimer: null,
+            strumSubBeatIndex: 0,
+
+            // Audio & Micrófono
+            audioCtx: null,
+            analyser: null,
+            micStream: null,
+            isMicActive: false,
+            noiseGate: 0.012,
+            lastHitTimestamp: 0
+        };
+
+        function getMidiFromStringFret(stringNum, fretNum) {
+            const baseMidi = STRING_OPEN_MIDI[stringNum] || 40;
+            return baseMidi + fretNum;
+        }
+
+        function getNoteInfoFromMidi(midi) {
+            const noteIndex = ((midi % 12) + 12) % 12;
+            const octave = Math.floor(midi / 12) - 1;
+            return {
+                midi,
+                noteIndex,
+                octave,
+                solfege: NOTE_NAMES_SOLFEGE[noteIndex],
+                anglo: NOTE_NAMES_ANGLO[noteIndex],
+                fullAnglo: `${NOTE_NAMES_ANGLO[noteIndex]}${octave}`,
+                fullSolfege: `${NOTE_NAMES_SOLFEGE[noteIndex]}${octave}`
+            };
+        }
+
+        function midiToFreq(midi) {
+            return 440 * Math.pow(2, (midi - 69) / 12);
+        }
+
+        function freqToMidiFloat(freq) {
+            return 69 + 12 * Math.log2(freq / 440);
+        }
+
+        // ============================================================================
+        // NAVEGACIÓN Y RENDERIZADO DEL CATÁLOGO INICIAL
+        // ============================================================================
+        function showSongLibraryView() {
+            stopAutoPlaySong();
+            document.getElementById('practiceView').classList.add('hidden');
+            document.getElementById('backToLibraryBtn').classList.add('hidden');
+            document.getElementById('libraryView').classList.remove('hidden');
+            renderSongCatalog();
+        }
+
+        function renderSongCatalog() {
+            const grid = document.getElementById('songCatalogGrid');
+            const searchTerm = (document.getElementById('songSearchInput').value || '').toLowerCase().trim();
+            grid.innerHTML = '';
+
+            const filteredSongs = SONGS_DATABASE.filter(song =>
+                song.title.toLowerCase().includes(searchTerm) ||
+                song.artist.toLowerCase().includes(searchTerm) ||
+                song.genre.toLowerCase().includes(searchTerm)
+            );
+
+            if (filteredSongs.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-studio-900 border border-slate-800 rounded-2xl p-8 text-center text-slate-400 text-sm">No se encontraron canciones con ese filtro.</div>`;
+                return;
+            }
+
+            filteredSongs.forEach(song => {
+                const card = document.createElement('div');
+                card.className = 'bg-studio-900 hover:bg-studio-800/90 border border-slate-800 hover:border-cyan-400 rounded-2xl p-5 shadow-xl transition flex flex-col justify-between space-y-4 cursor-pointer group';
+                card.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center gap-2">
+                            <span class="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-700/50">${song.genre}</span>
+                            <span class="text-xs font-mono font-bold text-emerald-400">${song.bpm} BPM</span>
+                        </div>
+                        <h3 class="text-xl font-black text-white group-hover:text-cyan-300 transition">${song.title}</h3>
+                        <p class="text-xs font-bold text-slate-400">${song.artist}</p>
+                        <p class="text-xs text-slate-400 line-clamp-2 pt-1">${song.description}</p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
+                        <span class="text-[11px] font-mono text-slate-400">${song.notes.length} notas • ${song.difficulty}</span>
+                        <span class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-cyan-500 text-slate-950 group-hover:bg-emerald-400 transition">
+                            Practicar →
+                        </span>
+                    </div>
+                `;
+                card.addEventListener('click', () => openSongPracticeStudio(song.id));
+                grid.appendChild(card);
+            });
+        }
+
+        function openSongPracticeStudio(songId) {
+            const found = SONGS_DATABASE.find(s => s.id === songId);
+            if (!found) return;
+            appState.currentSong = found;
+            appState.currentNoteIndex = 0;
+            appState.currentBpm = found.bpm;
+            appState.strumSubBeatIndex = 0;
+
+            document.getElementById('libraryView').classList.add('hidden');
+            document.getElementById('practiceView').classList.remove('hidden');
+            document.getElementById('backToLibraryBtn').classList.remove('hidden');
+
+            document.getElementById('practiceSongGenre').textContent = found.genre;
+            document.getElementById('practiceSongDifficulty').textContent = found.difficulty;
+            document.getElementById('practiceSongTuning').textContent = `Afinación: ${found.tuning}`;
+            document.getElementById('practiceSongTitle').textContent = found.title;
+            document.getElementById('practiceSongArtist').textContent = found.artist;
+            document.getElementById('practiceTimeSignature').textContent = found.timeSignature || '4/4';
+            document.getElementById('practiceStrumDescription').textContent = found.strumDescription;
+            document.getElementById('practiceSongTablature').textContent = found.tablature;
+            document.getElementById('practiceSongNotesSummary').textContent = found.description;
+
+            updatePracticeBpm(found.bpm);
+            renderPracticeScreen();
+        }
+
+        // ============================================================================
+        // RENDERIZADO DE LA PANTALLA DE PRÁCTICA (NOTA ACTUAL, PRÓXIMA Y TODAS)
+        // ============================================================================
+        function renderPracticeScreen() {
+            const song = appState.currentSong;
+            if (!song || !song.notes || song.notes.length === 0) return;
+
+            const total = song.notes.length;
+            const idx = appState.currentNoteIndex % total;
+            const nextIdx = (idx + 1) % total;
+
+            const currObj = song.notes[idx];
+            const nextObj = song.notes[nextIdx];
+
+            const currMidi = getMidiFromStringFret(currObj.string, currObj.fret);
+            const nextMidi = getMidiFromStringFret(nextObj.string, nextObj.fret);
+
+            const currInfo = getNoteInfoFromMidi(currMidi);
+            const nextInfo = getNoteInfoFromMidi(nextMidi);
+
+            // 1. Actualizar Panel "Tocando Ahora"
+            document.getElementById('currentStepCounter').textContent = `Nota ${idx + 1} / ${total}`;
+            document.getElementById('currentSectionBadge').textContent = currObj.section || 'Parte Principal';
+            document.getElementById('currentNoteSolfege').textContent = currInfo.solfege;
+            document.getElementById('currentNoteAnglo').textContent = currInfo.fullAnglo;
+            document.getElementById('currentNotePositionText').textContent =
+                `${STRING_LABELS[currObj.string]} • Traste ${currObj.fret}${currObj.fret === 0 ? ' (Al aire)' : ''}`;
+            document.getElementById('currentNoteTechniqueTip').textContent =
+                currObj.tip || `Dedo recomendado: ${currObj.finger === 0 ? 'Al aire' : 'Dedo ' + currObj.finger}`;
+
+            // 2. Actualizar Panel "Próxima Nota"
+            document.getElementById('nextSectionBadge').textContent =
+                nextIdx === 0 ? 'Vuelta al inicio (Repetición)' : (nextObj.section || 'Siguiente paso');
+            document.getElementById('nextNoteSolfege').textContent = nextInfo.solfege;
+            document.getElementById('nextNoteAnglo').textContent = nextInfo.fullAnglo;
+            document.getElementById('nextNotePositionText').textContent =
+                `${currObj.string === nextObj.string ? 'Misma ' + nextObj.string + 'ª Cuerda' : nextObj.string + 'ª Cuerda'} • Traste ${nextObj.fret}`;
+            document.getElementById('nextNoteTechniqueTip').textContent =
+                nextObj.tip || `Prepara dedo ${nextObj.finger}`;
+
+            // 3. Actualizar Rasgueo Activo
+            const strumDir = currObj.strum || '↓';
+            const arrowEl = document.getElementById('activeStrumArrowBig');
+            const labelEl = document.getElementById('activeStrumLabelText');
+            arrowEl.textContent = strumDir;
+            if (strumDir === '↑') {
+                arrowEl.className = 'font-mono text-5xl font-black text-amber-400 leading-none py-1';
+                labelEl.textContent = 'Rasgueo hacia ARRIBA (↑)';
+            } else {
+                arrowEl.className = 'font-mono text-5xl font-black text-cyan-400 leading-none py-1';
+                labelEl.textContent = 'Rasgueo hacia ABAJO (↓)';
+            }
+
+            renderStrumPatternGrid();
+            renderAllSongNotesTrack();
+
+            // Barra de progreso
+            const pct = Math.round(((idx + 1) / total) * 100);
+            document.getElementById('songProgressBar').style.width = `${pct}%`;
+            document.getElementById('songProgressPctText').textContent = `${pct}%`;
+        }
+
+        function renderStrumPatternGrid() {
+            const container = document.getElementById('strumPatternGrid');
+            container.innerHTML = '';
+            const pattern = appState.currentSong.strumPattern || ['↓', '•', '↓', '↑', '•', '↑', '↓', '↑'];
+            const labels = ['1', '&', '2', '&', '3', '&', '4', '&'];
+
+            pattern.forEach((symbol, i) => {
+                const isActive = i === (appState.strumSubBeatIndex % pattern.length);
+                const cell = document.createElement('div');
+                cell.className = `rounded-xl p-2 text-center border transition ${
+                    isActive
+                        ? 'bg-cyan-500/20 border-cyan-400 text-white scale-105'
+                        : 'bg-studio-950 border-slate-800 text-slate-400'
+                }`;
+                cell.innerHTML = `
+                    <span class="text-[10px] font-mono block opacity-75">${labels[i] || (i + 1)}</span>
+                    <span class="font-mono text-base font-black ${symbol === '↓' ? 'text-cyan-400' : symbol === '↑' ? 'text-amber-400' : 'text-slate-600'}">${symbol}</span>
+                `;
+                container.appendChild(cell);
+            });
+        }
+
+        function renderAllSongNotesTrack() {
+            const track = document.getElementById('allSongNotesTrack');
+            track.innerHTML = '';
+            const song = appState.currentSong;
+
+            song.notes.forEach((noteItem, idx) => {
+                const midi = getMidiFromStringFret(noteItem.string, noteItem.fret);
+                const info = getNoteInfoFromMidi(midi);
+                const isCurrent = idx === appState.currentNoteIndex;
+                const isNext = idx === (appState.currentNoteIndex + 1) % song.notes.length;
+                const isDone = idx < appState.currentNoteIndex;
+
+                const btn = document.createElement('button');
+                let styleClass = 'bg-studio-950 border-slate-800 text-slate-400 hover:border-slate-600';
+                if (isCurrent) {
+                    styleClass = 'bg-cyan-500/20 border-2 border-cyan-400 text-white shadow-lg shadow-cyan-500/15 scale-[1.03]';
+                } else if (isNext) {
+                    styleClass = 'bg-amber-500/10 border border-amber-400/60 text-amber-200';
+                } else if (isDone) {
+                    styleClass = 'bg-emerald-950/30 border-emerald-700/40 text-emerald-300/80';
+                }
+
+                btn.className = `rounded-xl p-2.5 border text-left transition cursor-pointer flex flex-col justify-between ${styleClass}`;
+                btn.innerHTML = `
+                    <div class="flex justify-between items-center text-[10px] font-mono">
+                        <span>#${idx + 1} • ${noteItem.string}ªC</span>
+                        <span class="font-black ${noteItem.strum === '↑' ? 'text-amber-400' : 'text-cyan-400'}">${noteItem.strum || '↓'}</span>
+                    </div>
+                    <div class="my-1 flex items-baseline justify-between">
+                        <span class="font-extrabold text-sm">${info.solfege}</span>
+                        <span class="font-mono text-xs opacity-80">${info.fullAnglo}</span>
+                    </div>
+                    <div class="text-[10px] font-mono opacity-75">Traste ${noteItem.fret}</div>
+                `;
+                btn.addEventListener('click', () => {
+                    appState.currentNoteIndex = idx;
+                    renderPracticeScreen();
+                    playCurrentNoteSound();
+                });
+                track.appendChild(btn);
+            });
+        }
+
+        // ============================================================================
+        // CONTROLES DE RITMO, MODO GUIADO Y SINTETIZADOR DE GUITARRA
+        // ============================================================================
+        function setPracticeMode(mode) {
+            appState.practiceMode = mode;
+            const guidedBtn = document.getElementById('modeGuidedBtn');
+            const rhythmBtn = document.getElementById('modeRhythmAutoBtn');
+
+            if (mode === 'guided') {
+                guidedBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 transition cursor-pointer';
+                rhythmBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer';
+                stopAutoPlaySong();
+            } else {
+                rhythmBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-cyan-500 text-slate-950 transition cursor-pointer';
+                guidedBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer';
+            }
+        }
+
+        function updatePracticeBpm(val) {
+            appState.currentBpm = parseInt(val, 10);
+            document.getElementById('practiceBpmSlider').value = appState.currentBpm;
+            document.getElementById('practiceBpmValue').textContent = appState.currentBpm;
+            if (appState.isAutoPlaying) {
+                stopAutoPlaySong();
+                startAutoPlaySong();
+            }
+        }
+
+        function resetSongDefaultBpm() {
+            updatePracticeBpm(appState.currentSong.bpm);
+        }
+
+        function toggleAutoPlaySong() {
+            if (appState.isAutoPlaying) {
+                stopAutoPlaySong();
+            } else {
+                setPracticeMode('rhythm');
+                startAutoPlaySong();
+            }
+        }
+
+        function startAutoPlaySong() {
+            ensureAudioContext();
+            appState.isAutoPlaying = true;
+            const btn = document.getElementById('playPauseAutoBtn');
+            btn.textContent = '⏸️ Pausar Ritmo';
+            btn.className = 'px-4 py-2.5 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-950 shadow-md transition cursor-pointer';
+
+            const stepIntervalMs = (60 / appState.currentBpm) * 1000;
+            playCurrentNoteSound();
+            playMetronomeTick(appState.strumSubBeatIndex % 4 === 0);
+
+            appState.autoPlayTimer = setInterval(() => {
+                if (!appState.isAutoPlaying) return;
+                appState.strumSubBeatIndex++;
+                advanceToNextSongNote(true);
+            }, stepIntervalMs);
+        }
+
+        function stopAutoPlaySong() {
+            appState.isAutoPlaying = false;
+            clearInterval(appState.autoPlayTimer);
+            const btn = document.getElementById('playPauseAutoBtn');
+            if (btn) {
+                btn.textContent = '▶️ Iniciar Ritmo / Auto-Play';
+                btn.className = 'px-4 py-2.5 rounded-xl text-xs font-extrabold bg-cyan-500 hover:bg-cyan-400 text-slate-950 shadow-md transition cursor-pointer';
+            }
+        }
+
+        function advanceToNextSongNote(playSound = false) {
+            const song = appState.currentSong;
+            appState.currentNoteIndex = (appState.currentNoteIndex + 1) % song.notes.length;
+            renderPracticeScreen();
+
+            const panel = document.getElementById('currentNotePanel');
+            panel.classList.remove('beat-active');
+            void panel.offsetWidth;
+            panel.classList.add('beat-active');
+
+            if (playSound) {
+                playCurrentNoteSound();
+                playMetronomeTick(appState.currentNoteIndex % 4 === 0);
+            }
+        }
+
+        function restartSongFromBeginning() {
+            appState.currentNoteIndex = 0;
+            appState.strumSubBeatIndex = 0;
+            renderPracticeScreen();
+            playCurrentNoteSound();
+        }
+
+        function simulateCorrectNoteHit() {
+            playCurrentNoteSound();
+            advanceToNextSongNote(false);
+        }
+
+        function ensureAudioContext() {
+            if (!appState.audioCtx) {
+                appState.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                appState.analyser = appState.audioCtx.createAnalyser();
+                appState.analyser.fftSize = 4096;
+                startPitchDetectionLoop();
+            }
+            if (appState.audioCtx.state === 'suspended') {
+                appState.audioCtx.resume();
+            }
+        }
+
+        function playCurrentNoteSound() {
+            ensureAudioContext();
+            const song = appState.currentSong;
+            const noteObj = song.notes[appState.currentNoteIndex];
+            const midi = getMidiFromStringFret(noteObj.string, noteObj.fret);
+            const freq = midiToFreq(midi);
+
+            const now = appState.audioCtx.currentTime;
+            const osc1 = appState.audioCtx.createOscillator();
+            const osc2 = appState.audioCtx.createOscillator();
+            const gain = appState.audioCtx.createGain();
+
+            osc1.type = 'triangle';
+            osc2.type = 'sawtooth';
+            osc1.frequency.setValueAtTime(freq, now);
+            osc2.frequency.setValueAtTime(freq * 2, now);
+
+            const overtoneGain = appState.audioCtx.createGain();
+            overtoneGain.gain.setValueAtTime(0.12, now);
+
+            gain.gain.setValueAtTime(0.28, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+
+            osc1.connect(gain);
+            osc2.connect(overtoneGain);
+            overtoneGain.connect(gain);
+            gain.connect(appState.audioCtx.destination);
+
+            osc1.start(now);
+            osc2.start(now);
+            osc1.stop(now + 0.95);
+            osc2.stop(now + 0.95);
+        }
+
+        function playMetronomeTick(isAccent) {
+            ensureAudioContext();
+            const now = appState.audioCtx.currentTime;
+            const osc = appState.audioCtx.createOscillator();
+            const gain = appState.audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(isAccent ? 1050 : 720, now);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+            osc.connect(gain);
+            gain.connect(appState.audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.055);
+        }
+
+        // ============================================================================
+        // DETECCIÓN DE NOTAS EN TIEMPO REAL POR MICRÓFONO (NSDF / MCLEOD)
+        // ============================================================================
+        async function toggleMicrophone() {
+            ensureAudioContext();
+            if (appState.isMicActive) {
+                if (appState.micStream) appState.micStream.getTracks().forEach(t => t.stop());
+                appState.isMicActive = false;
+                document.getElementById('micBtnText').textContent = 'Activar Micrófono';
+                document.getElementById('micStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-slate-950';
+                return;
+            }
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: { echoCancellation: false, autoGainControl: false, noiseSuppression: false }
+                });
+                appState.micStream = stream;
+                const source = appState.audioCtx.createMediaStreamSource(stream);
+                source.connect(appState.analyser);
+                appState.isMicActive = true;
+                document.getElementById('micBtnText').textContent = 'Micrófono Activo';
+                document.getElementById('micStatusDot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
+            } catch (err) {
+                document.getElementById('statusAlertText').textContent =
+                    'No se pudo acceder al micrófono. Verifica los permisos del navegador (HTTPS / GitHub Pages lo soporta de forma nativa) o usa el botón "Simular Acierto".';
+                document.getElementById('statusAlert').classList.remove('hidden');
+            }
+        }
+
+        function detectPitchNSDF(buffer, sampleRate) {
+            const len = Math.min(buffer.length, 2048);
+            let rms = 0;
+            for (let i = 0; i < len; i++) rms += buffer[i] * buffer[i];
+            rms = Math.sqrt(rms / len);
+            if (rms < appState.noiseGate) return null;
+
+            const minTau = Math.floor(sampleRate / 1200);
+            const maxTau = Math.min(Math.floor(sampleRate / 72), Math.floor(len / 2));
+            const nsdf = new Float32Array(maxTau + 1);
+
+            for (let tau = minTau; tau <= maxTau; tau++) {
+                let acf = 0, div = 0;
+                const limit = len - tau;
+                for (let i = 0; i < limit; i++) {
+                    const a = buffer[i], b = buffer[i + tau];
+                    acf += a * b;
+                    div += a * a + b * b;
+                }
+                nsdf[tau] = div > 0 ? (2 * acf) / div : 0;
+            }
+
+            let maxVal = 0;
+            for (let tau = minTau; tau <= maxTau; tau++) {
+                if (nsdf[tau] > maxVal) maxVal = nsdf[tau];
+            }
+            if (maxVal < 0.58) return null;
+
+            const thresh = Math.max(0.58, maxVal * 0.8);
+            let bestTau = -1;
+            for (let tau = minTau + 1; tau < maxTau; tau++) {
+                if (nsdf[tau] >= thresh && nsdf[tau] > nsdf[tau - 1] && nsdf[tau] >= nsdf[tau + 1]) {
+                    bestTau = tau;
+                    break;
+                }
+            }
+            if (bestTau === -1) return null;
+            return sampleRate / bestTau;
+        }
+
+        function startPitchDetectionLoop() {
+            const timeBuf = new Float32Array(appState.analyser.fftSize);
+
+            function tick() {
+                requestAnimationFrame(tick);
+                if (!appState.analyser || !appState.isMicActive) return;
+
+                appState.analyser.getFloatTimeDomainData(timeBuf);
+                const freq = detectPitchNSDF(timeBuf, appState.audioCtx.sampleRate);
+                const liveLabel = document.getElementById('liveMicDetectedNote');
+
+                if (freq && freq >= 72 && freq <= 1250) {
+                    const midi = Math.round(freqToMidiFloat(freq));
+                    const detectedInfo = getNoteInfoFromMidi(midi);
+                    if (liveLabel) {
+                        liveLabel.textContent = `${detectedInfo.solfege} (${detectedInfo.fullAnglo})`;
+                    }
+
+                    // Comprobar si coincide con la nota actual de la canción
+                    const practiceVisible = !document.getElementById('practiceView').classList.contains('hidden');
+                    const now = performance.now();
+                    if (practiceVisible && appState.practiceMode === 'guided' && now - appState.lastHitTimestamp > 350) {
+                        const currObj = appState.currentSong.notes[appState.currentNoteIndex];
+                        const targetMidi = getMidiFromStringFret(currObj.string, currObj.fret);
+                        const targetInfo = getNoteInfoFromMidi(targetMidi);
+
+                        if (detectedInfo.noteIndex === targetInfo.noteIndex) {
+                            appState.lastHitTimestamp = now;
+                            advanceToNextSongNote(false);
+                        }
+                    }
+                }
+            }
+            tick();
+        }
+
+        // ============================================================================
+        // MODAL DE IMPORTACIÓN / PLANTILLA JSON PARA ANTIGRAVITY
+        // ============================================================================
+        function openAddSongModal() {
+            document.getElementById('jsonSongInput').value = JSON.stringify(SONGS_DATABASE[0], null, 2);
+            document.getElementById('jsonModal').classList.remove('hidden');
+        }
+
+        function closeAddSongModal() {
+            document.getElementById('jsonModal').classList.add('hidden');
+        }
+
+        function importCustomJsonSong() {
+            try {
+                const raw = document.getElementById('jsonSongInput').value;
+                const parsed = JSON.parse(raw);
+                if (!parsed.title || !Array.isArray(parsed.notes) || parsed.notes.length === 0) {
+                    throw new Error('Formato inválido: debe incluir "title" y un array "notes".');
+                }
+                parsed.id = parsed.id || 'custom_' + Date.now();
+                SONGS_DATABASE.push(parsed);
+                closeAddSongModal();
+                renderSongCatalog();
+                openSongPracticeStudio(parsed.id);
+            } catch (err) {
+                document.getElementById('statusAlertText').textContent = 'Error en el JSON: ' + err.message;
+                document.getElementById('statusAlert').classList.remove('hidden');
+            }
+        }
+
+        // Inicialización al cargar la página
+        window.addEventListener('DOMContentLoaded', () => {
+            renderSongCatalog();
+        });
+    </script>
+</body>
+</html>
