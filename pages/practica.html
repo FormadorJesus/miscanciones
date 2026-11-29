@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudio de Canción | GuitarStudio</title>
+    <meta name="description" content="Entrena tu canción paso a paso con notación clásica y anglosajona, esquemas de dedos y acordes, rasgueo, metrónomo y detección por micrófono.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+    <header id="appHeader"></header>
+
+    <main class="main-container">
+        <div id="statusAlert" class="alert-banner hidden" role="alert">
+            <span id="statusAlertText"></span>
+            <button id="closeAlertBtn" type="button" class="btn btn-ghost btn-sm" aria-label="Cerrar alerta">✕</button>
+        </div>
+
+        <!-- Cabecera de la canción y controles maestros -->
+        <section class="panel" style="display:flex; flex-direction:column; gap:1.15rem;">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:1rem; padding-bottom:1rem; border-bottom:1px solid var(--border-subtle);">
+                <div style="display:flex; flex-direction:column; gap:0.4rem;">
+                    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.45rem;">
+                        <a href="../index.html" class="btn btn-ghost btn-sm">← Catálogo</a>
+                        <span id="practiceSongGenre" class="badge badge-teal">Rock Español</span>
+                        <span id="practiceSongDifficulty" class="badge badge-emerald">Intermedio</span>
+                        <span id="practiceSongTuning" class="mono" style="font-size:0.75rem; color:var(--text-muted);">Afinación Estándar</span>
+                    </div>
+                    <h1 id="practiceSongTitle" style="font-size:clamp(1.6rem, 3vw, 2.2rem);">Canción</h1>
+                    <p id="practiceSongArtist" style="font-size:0.95rem; font-weight:700; color:var(--accent-amber-bright);">Artista</p>
+                </div>
+
+                <div class="segmented" role="group" aria-label="Modo de práctica">
+                    <button id="modeGuidedBtn" type="button" class="segmented-btn active-teal">Modo Guiado (Micrófono)</button>
+                    <button id="modeRhythmAutoBtn" type="button" class="segmented-btn">Modo Ritmo + Metrónomo</button>
+                </div>
+            </div>
+
+            <!-- Barra de tempo y reproducción -->
+            <div class="grid-12 panel-inset" style="align-items:center;">
+                <div class="col-span-5" style="display:flex; flex-direction:column; gap:0.45rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:0.76rem; font-weight:700; text-transform:uppercase; color:var(--text-muted);">Velocidad / Tempo</span>
+                        <div style="display:flex; align-items:center; gap:0.45rem;">
+                            <span id="practiceBpmValue" class="mono" style="font-size:1.3rem; font-weight:800; color:var(--accent-amber-bright);">88</span>
+                            <span class="mono" style="font-size:0.75rem; color:var(--text-muted);">BPM</span>
+                            <button id="resetBpmBtn" type="button" class="btn btn-ghost btn-sm">Original</button>
+                        </div>
+                    </div>
+                    <input id="practiceBpmSlider" type="range" min="40" max="180" step="1" value="88" class="range-slider" aria-label="Tempo en BPM">
+                </div>
+
+                <div class="col-span-7" style="display:flex; flex-wrap:wrap; justify-content:flex-end; gap:0.55rem;">
+                    <button id="playPauseAutoBtn" type="button" class="btn btn-primary">▶ Iniciar Ritmo / Auto-Play</button>
+                    <button id="playCurrentNoteBtn" type="button" class="btn btn-secondary">🔊 Oír Actual</button>
+                    <button id="simulateHitBtn" type="button" class="btn btn-success-soft">✓ Simular Acierto</button>
+                    <button id="restartSongBtn" type="button" class="btn btn-secondary" title="Reiniciar desde el principio">↺ Reiniciar</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Panel central: Actual (con esquema de dedos) + Siguiente + Rasgueo -->
+        <section class="grid-12" style="align-items:stretch;">
+            <!-- Tocando Ahora -->
+            <article id="currentNotePanel" class="practice-current-card col-span-5">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                    <div style="display:flex; align-items:center; gap:0.45rem;">
+                        <span class="badge badge-amber">Tocando Ahora</span>
+                        <span id="currentShapeBadge" class="badge badge-teal">Nota</span>
+                    </div>
+                    <span id="currentStepCounter" class="mono" style="font-size:0.78rem; color:var(--text-muted);">Paso 1 / 1</span>
+                </div>
+
+                <div style="text-align:center; display:flex; flex-direction:column; align-items:center; gap:0.55rem;">
+                    <span id="currentSectionBadge" class="mono" style="font-size:0.75rem; color:var(--accent-teal-bright); font-weight:700; text-transform:uppercase;">Intro</span>
+                    <div class="dual-notation" style="justify-content:center;">
+                        <span id="currentNoteClassic" class="note-big-classic">Mi2</span>
+                        <span id="currentNoteAnglo" class="note-big-anglo">E2</span>
+                    </div>
+                    <p id="currentNotePositionText" style="font-size:0.9rem; font-weight:700; color:var(--text-primary);"></p>
+                    <div id="currentDiagramHost" class="chord-diagram-wrap" style="width:100%; max-width:225px;"></div>
+                    <p id="currentNoteTechniqueTip" class="panel-inset" style="font-size:0.78rem; color:var(--text-secondary); width:100%; padding:0.6rem 0.85rem;"></p>
+                </div>
+
+                <div class="panel-inset" style="display:flex; justify-content:space-between; align-items:center; font-size:0.76rem; padding:0.65rem 0.85rem;">
+                    <span style="color:var(--text-muted);">Micrófono detecta:</span>
+                    <span id="liveMicDetectedNote" class="mono" style="font-weight:700; color:var(--accent-emerald);">Esperando sonido...</span>
+                </div>
+            </article>
+
+            <!-- Siguiente paso -->
+            <article class="practice-next-card col-span-4">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                    <span class="badge badge-teal">Siguiente Paso</span>
+                    <span id="nextShapeBadge" class="badge badge-neutral">Prepara dedos</span>
+                </div>
+
+                <div style="text-align:center; display:flex; flex-direction:column; align-items:center; gap:0.5rem;">
+                    <span id="nextSectionBadge" class="mono" style="font-size:0.74rem; color:var(--text-muted);">Siguiente</span>
+                    <div class="dual-notation" style="justify-content:center;">
+                        <span id="nextNoteClassic" style="font-size:2.05rem; font-weight:900;">Sol2</span>
+                        <span id="nextNoteAnglo" class="notation-anglo" style="font-size:1.3rem;">G2</span>
+                    </div>
+                    <p id="nextNotePositionText" style="font-size:0.84rem; font-weight:700; color:var(--text-secondary);"></p>
+                    <div id="nextDiagramHost" class="chord-diagram-wrap" style="width:100%; max-width:190px;"></div>
+                    <p id="nextNoteTechniqueTip" style="font-size:0.76rem; color:var(--text-muted);"></p>
+                </div>
+
+                <div class="panel-inset" style="font-size:0.74rem; color:var(--text-muted); text-align:center; padding:0.6rem;">
+                    Anticipa la posición de los dedos para enlazar notas y acordes sin pausas.
+                </div>
+            </article>
+
+            <!-- Rasgueo y compás -->
+            <aside class="panel col-span-3" style="display:flex; flex-direction:column; justify-content:space-between; gap:1rem;">
+                <div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                        <span style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--accent-teal-bright);">Rasgueo y Compás</span>
+                        <span id="practiceTimeSignature" class="badge badge-neutral">4/4</span>
+                    </div>
+                    <p id="practiceStrumDescription" style="font-size:0.8rem; color:var(--text-secondary);"></p>
+                </div>
+
+                <div class="panel-inset" style="text-align:center; padding:1rem;">
+                    <span class="mono" style="font-size:0.68rem; color:var(--text-muted); text-transform:uppercase;">Dirección de Púa</span>
+                    <div id="activeStrumArrowBig" class="mono" style="font-size:3.5rem; font-weight:900; line-height:1.05; margin:0.2rem 0;">↓</div>
+                    <span id="activeStrumLabelText" style="font-size:0.78rem; font-weight:700; color:var(--text-secondary);">Rasgueo hacia ABAJO</span>
+                </div>
+
+                <div>
+                    <span class="mono" style="font-size:0.68rem; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:0.45rem;">Patrón Rítmico del Compás</span>
+                    <div id="strumPatternGrid" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:0.4rem;"></div>
+                </div>
+
+                <a href="./rasgueo.html" class="btn btn-secondary btn-sm" style="width:100%;">Practicar rasgueo aparte →</a>
+            </aside>
+        </section>
+
+        <!-- Acordes usados en esta canción (con esquemas completos) -->
+        <section id="songChordsSection" class="panel" style="display:flex; flex-direction:column; gap:1rem;">
+            <div class="panel-header" style="margin-bottom:0;">
+                <div>
+                    <h2 class="panel-title">Acordes de esta Canción (Esquemas de Dedos)</h2>
+                    <p class="panel-subtitle">Notación clásica y anglosajona con tipo de acorde (Abierto, Cejilla o Power Chord). Haz clic para escucharlos.</p>
+                </div>
+                <a href="./acordes.html" class="btn btn-ghost btn-sm">Ver todos los acordes →</a>
+            </div>
+            <div id="songChordsStrip" class="song-chords-strip"></div>
+        </section>
+
+        <!-- Secuencia completa de pasos + Tablatura -->
+        <section class="panel" style="display:flex; flex-direction:column; gap:1.1rem;">
+            <div class="panel-header" style="margin-bottom:0;">
+                <div>
+                    <h2 class="panel-title">Secuencia Completa de Notas y Acordes</h2>
+                    <p class="panel-subtitle">Haz clic en cualquier paso para saltar directamente a ese punto de la canción.</p>
+                </div>
+                <div style="display:flex; align-items:center; gap:0.65rem; min-width:190px;">
+                    <div class="progress-track">
+                        <div id="songProgressBar" class="progress-fill"></div>
+                    </div>
+                    <span id="songProgressPctText" class="mono" style="font-size:0.78rem; font-weight:800; color:var(--accent-amber-bright);">0%</span>
+                </div>
+            </div>
+
+            <div id="allSongNotesTrack" class="notes-track-grid"></div>
+
+            <div class="grid-12" style="padding-top:1rem; border-top:1px solid var(--border-subtle);">
+                <div class="col-span-7 panel-inset">
+                    <span class="mono" style="font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--accent-amber-bright); display:block; margin-bottom:0.5rem;">Tablatura de Referencia (TAB)</span>
+                    <pre id="practiceSongTablature" class="tab-pre"></pre>
+                </div>
+                <div class="col-span-5 panel-inset" style="display:flex; flex-direction:column; gap:0.5rem;">
+                    <span class="mono" style="font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--accent-teal-bright);">Notas y Consejos del Tema</span>
+                    <p id="practiceSongNotesSummary" style="font-size:0.84rem; color:var(--text-secondary); line-height:1.6;"></p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="appFooter"></footer>
+
+    <script type="module" src="../js/pages/song-practice.js"></script>
+</body>
+</html>

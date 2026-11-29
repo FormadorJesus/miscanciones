@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrenador de Cambios de Acordes | GuitarStudio</title>
+    <meta name="description" content="Practica cambios aleatorios entre los acordes de guitarra que elijas, viendo siempre el acorde que se toca ahora y el siguiente con sus diagramas de dedos.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+    <header id="appHeader"></header>
+
+    <main class="main-container">
+        <section class="page-hero">
+            <div class="page-hero-copy">
+                <span class="page-kicker">Entrenamiento Aleatorio de Transiciones</span>
+                <h1>Práctica de Cambios de Acordes</h1>
+                <p>Selecciona libremente todos los acordes que quieras entrenar (abiertos, cejilla, Power Chords…). El entrenador cambiará al azar mostrando siempre el acorde que tocas y el siguiente para anticipar los dedos.</p>
+            </div>
+            <div class="page-hero-actions">
+                <button id="toggleTrainerBtn" type="button" class="btn btn-primary btn-lg">▶ Iniciar Cambios Aleatorios</button>
+                <button id="nextChordNowBtn" type="button" class="btn btn-secondary btn-lg">Siguiente Acorde →</button>
+            </div>
+        </section>
+
+        <div id="minChordsWarning" class="alert-banner hidden" role="alert">
+            <span>Selecciona al menos <strong>2 acordes</strong> en el selector inferior para poder practicar cambios aleatorios.</span>
+        </div>
+
+        <!-- ESCENARIO PRINCIPAL: ACORDE ACTUAL + SIGUIENTE ACORDE SIEMPRE VISIBLES -->
+        <section class="trainer-stage" aria-label="Acorde actual y siguiente acorde">
+            <!-- Tarjeta ACTUAL -->
+            <article id="stageCurrentCard" class="stage-current-chord">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                    <span class="badge badge-amber">Tocando Ahora</span>
+                    <span id="stageCurrentType" class="badge badge-emerald">Abierto</span>
+                </div>
+
+                <div style="text-align:center; display:flex; flex-direction:column; align-items:center; gap:0.55rem;">
+                    <div class="dual-notation" style="justify-content:center;">
+                        <span id="stageCurrentClassic" class="note-big-classic">Mim</span>
+                        <span id="stageCurrentAnglo" class="note-big-anglo">Em</span>
+                    </div>
+                    <p id="stageCurrentFullName" style="font-size:0.9rem; color:var(--text-secondary); font-weight:600;"></p>
+                    <div id="stageCurrentDiagram" class="chord-diagram-wrap" style="width:100%; max-width:260px;"></div>
+                </div>
+
+                <!-- Cuenta atrás visual de pulsos -->
+                <div style="display:flex; flex-direction:column; gap:0.55rem;">
+                    <div id="beatDotsRow" class="beat-dots-row"></div>
+                    <div class="progress-track">
+                        <div id="chordCountdownBar" class="progress-fill"></div>
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+                    <p id="stageCurrentTip" style="font-size:0.78rem; color:var(--text-secondary); flex:1;"></p>
+                    <button id="playCurrentChordBtn" type="button" class="btn btn-secondary btn-sm">🔊 Oír Actual</button>
+                </div>
+            </article>
+
+            <!-- Tarjeta SIGUIENTE -->
+            <article class="stage-next-chord">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                    <span class="badge badge-teal">Siguiente Acorde (Prepara los dedos)</span>
+                    <span id="stageNextType" class="badge badge-neutral">Abierto</span>
+                </div>
+
+                <div style="text-align:center; display:flex; flex-direction:column; align-items:center; gap:0.55rem;">
+                    <div class="dual-notation" style="justify-content:center;">
+                        <span id="stageNextClassic" style="font-size:2.3rem; font-weight:900;">Sol</span>
+                        <span id="stageNextAnglo" class="notation-anglo" style="font-size:1.45rem;">G</span>
+                    </div>
+                    <p id="stageNextFullName" style="font-size:0.86rem; color:var(--text-secondary);"></p>
+                    <div id="stageNextDiagram" class="chord-diagram-wrap" style="width:100%; max-width:220px;"></div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+                    <p id="stageNextTip" style="font-size:0.76rem; color:var(--text-muted); flex:1;"></p>
+                    <button id="playNextChordBtn" type="button" class="btn btn-ghost btn-sm">🔊 Pre-escuchar</button>
+                </div>
+            </article>
+        </section>
+
+        <!-- CONTROLES DE RITMO, VELOCIDAD Y ESTADÍSTICAS -->
+        <section class="panel" style="display:flex; flex-direction:column; gap:1.15rem;">
+            <div class="grid-12" style="align-items:center;">
+                <!-- Velocidad BPM -->
+                <div class="col-span-5" style="display:flex; flex-direction:column; gap:0.5rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:0.76rem; font-weight:700; text-transform:uppercase; color:var(--text-muted);">Velocidad (BPM)</span>
+                        <div style="display:flex; align-items:center; gap:0.4rem;">
+                            <button id="bpmMinusBtn" type="button" class="btn btn-secondary btn-sm">-5</button>
+                            <span id="trainerBpmValue" class="mono" style="font-size:1.35rem; font-weight:800; color:var(--accent-amber-bright); min-width:44px; text-align:center;">72</span>
+                            <button id="bpmPlusBtn" type="button" class="btn btn-secondary btn-sm">+5</button>
+                        </div>
+                    </div>
+                    <input id="trainerBpmSlider" type="range" min="30" max="180" step="1" value="72" class="range-slider" aria-label="Velocidad en BPM">
+                </div>
+
+                <!-- Tiempos por acorde -->
+                <div class="col-span-4" style="display:flex; flex-direction:column; gap:0.45rem;">
+                    <span style="font-size:0.76rem; font-weight:700; text-transform:uppercase; color:var(--text-muted);">Cambiar cada:</span>
+                    <div class="segmented" role="group" aria-label="Pulsos por acorde">
+                        <button type="button" class="segmented-btn" data-beats="2">2 tiempos</button>
+                        <button type="button" class="segmented-btn active" data-beats="4">4 tiempos</button>
+                        <button type="button" class="segmented-btn" data-beats="8">8 tiempos</button>
+                        <button type="button" class="segmented-btn" data-beats="0">Manual</button>
+                    </div>
+                </div>
+
+                <!-- Audio -->
+                <div class="col-span-3" style="display:flex; flex-wrap:wrap; gap:0.5rem; justify-content:flex-end;">
+                    <label class="toggle-pill">
+                        <input id="toggleMetronomeAudio" type="checkbox" checked>
+                        <span>Metrónomo</span>
+                    </label>
+                    <label class="toggle-pill">
+                        <input id="toggleChordAudio" type="checkbox" checked>
+                        <span>Sonido acorde</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Estadísticas de la sesión -->
+            <div class="stat-strip">
+                <div class="stat-box">
+                    <span class="stat-label">Cambios Realizados</span>
+                    <span id="statChangesCount" class="stat-value" style="color:var(--accent-amber-bright);">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Tiempo de Práctica</span>
+                    <span id="statSessionTime" class="stat-value">00:00</span>
+                </div>
+                <div class="stat-box" style="flex-direction:row; justify-content:space-between; align-items:center;">
+                    <div>
+                        <span class="stat-label" style="display:block;">Ritmo Medio</span>
+                        <span id="statChangesPerMin" class="stat-value" style="color:var(--accent-teal-bright);">0 / min</span>
+                    </div>
+                    <button id="resetStatsBtn" type="button" class="btn btn-ghost btn-sm">Reiniciar</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SELECTOR LIBRE DE ACORDES PARA ENTRENAR -->
+        <section class="panel" style="display:flex; flex-direction:column; gap:1rem;">
+            <div class="panel-header" style="margin-bottom:0;">
+                <div>
+                    <h2 class="panel-title">Elige los Acordes a Entrenar</h2>
+                    <p class="panel-subtitle">Haz clic en cualquier acorde para añadirlo o quitarlo de la ruleta aleatoria. Atajos: <code class="mono">Espacio</code> iniciar/pausar · <code class="mono">→</code> siguiente acorde.</p>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem;">
+                    <span id="selectedChordsCount" class="badge badge-amber">4 acordes seleccionados</span>
+                    <button id="selectVisibleChordsBtn" type="button" class="btn btn-secondary btn-sm">Seleccionar visibles</button>
+                    <button id="clearAllChordsBtn" type="button" class="btn btn-danger btn-sm">Limpiar todo</button>
+                </div>
+            </div>
+
+            <!-- Combinaciones rápidas (Presets) -->
+            <div>
+                <span style="font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); display:block; margin-bottom:0.45rem;">Combinaciones recomendadas (1 clic)</span>
+                <div id="trainerPresetsHost" class="chip-group"></div>
+            </div>
+
+            <!-- Filtros del selector -->
+            <div>
+                <span style="font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); display:block; margin-bottom:0.45rem;">Filtrar lista de acordes</span>
+                <div id="pickerCategoryFilters" class="chip-group"></div>
+            </div>
+
+            <!-- Grid de selección -->
+            <div id="chordPickerGrid" class="chord-picker-grid"></div>
+        </section>
+    </main>
+
+    <footer id="appFooter"></footer>
+
+    <script type="module" src="../js/pages/chord-trainer.js"></script>
+</body>
+</html>

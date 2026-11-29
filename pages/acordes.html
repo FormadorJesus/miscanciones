@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diccionario de Acordes y Notas | GuitarStudio</title>
+    <meta name="description" content="Consulta todos los acordes de guitarra con esquema de colocación de dedos (abiertos, cejilla y power chords) y mapa interactivo de todas las notas en notación clásica y anglosajona.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+    <header id="appHeader"></header>
+
+    <main class="main-container">
+        <section class="page-hero">
+            <div class="page-hero-copy">
+                <span class="page-kicker">Guía de Consulta Musical</span>
+                <h1>Todos los Acordes y Notas</h1>
+                <p>Explora cada acorde en notación clásica (Do, Re, Mi…) y anglosajona (C, D, E…) con su esquema exacto de dedos, tipo (Abierto, Cejilla, Power Chord) y el mástil completo interactivo.</p>
+            </div>
+            <div class="segmented" role="tablist" aria-label="Secciones de consulta">
+                <button id="tabBtnChords" type="button" class="segmented-btn active" role="tab">Diccionario de Acordes</button>
+                <button id="tabBtnNotes" type="button" class="segmented-btn" role="tab">Notas y Mástil Completo</button>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- PESTAÑA 1: DICCIONARIO COMPLETO DE ACORDES                      -->
+        <!-- =============================================================== -->
+        <section id="tabChordsSection" style="display:flex; flex-direction:column; gap:1.15rem;">
+            <!-- Leyenda visual de lectura de diagramas -->
+            <div class="finger-legend" aria-label="Leyenda de esquemas de dedos">
+                <strong style="color:var(--text-primary);">Cómo leer los esquemas:</strong>
+                <span class="legend-item"><span class="legend-dot legend-dot-root">1</span> Tónica (Nota raíz)</span>
+                <span class="legend-item"><span class="legend-dot legend-dot-finger">2</span> Dedo: 1 Índice · 2 Medio · 3 Anular · 4 Meñique</span>
+                <span class="legend-item"><span class="legend-dot legend-dot-open">○</span> Cuerda al aire</span>
+                <span class="legend-item"><span class="legend-dot legend-dot-muted">×</span> Cuerda silenciada (no tocar)</span>
+                <span class="legend-item"><span class="badge badge-coral">Power Chord</span> 5ª de Rock (movible)</span>
+                <span class="legend-item"><span class="badge badge-sky">Cejilla</span> Barra con dedo 1</span>
+            </div>
+
+            <!-- Controles de búsqueda y filtros -->
+            <div class="panel" style="display:flex; flex-direction:column; gap:0.9rem;">
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem;">
+                    <input id="chordSearchInput" type="search" class="input-field" style="flex:1; min-width:240px; max-width:420px;" placeholder="Buscar acorde: Sol, G5, Power, Mim, Cejilla, Fa...">
+                    <span id="chordsCountLabel" class="mono" style="font-size:0.8rem; color:var(--text-muted);"></span>
+                </div>
+
+                <div>
+                    <span style="font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); display:block; margin-bottom:0.45rem;">Tipo de acorde</span>
+                    <div id="chordCategoryFilters" class="chip-group"></div>
+                </div>
+
+                <div>
+                    <span style="font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); display:block; margin-bottom:0.45rem;">Nota raíz (Clásica / Anglosajona)</span>
+                    <div id="chordRootFilters" class="chip-group"></div>
+                </div>
+            </div>
+
+            <!-- Rejilla de acordes -->
+            <div id="chordsCatalogGrid" class="grid-chords"></div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- PESTAÑA 2: NOTAS MUSICALES Y MÁSTIL INTERACTIVO                 -->
+        <!-- =============================================================== -->
+        <section id="tabNotesSection" class="hidden" style="display:flex; flex-direction:column; gap:1.25rem;">
+            <!-- Tabla de las 12 notas cromáticas -->
+            <div class="panel" style="display:flex; flex-direction:column; gap:1rem;">
+                <div class="panel-header" style="margin-bottom:0;">
+                    <div>
+                        <h2 class="panel-title">Equivalencia de las 12 Notas Musicales (Clásica ↔ Anglosajona)</h2>
+                        <p class="panel-subtitle">Haz clic en cualquier nota para escucharla y resaltar todas sus posiciones en el mástil de guitarra.</p>
+                    </div>
+                    <button id="clearNoteHighlightBtn" type="button" class="btn btn-secondary btn-sm">Quitar resaltado</button>
+                </div>
+
+                <div id="chromaticNotesGrid" class="notes-chromatic-grid"></div>
+            </div>
+
+            <!-- Mástil interactivo -->
+            <div class="panel" style="display:flex; flex-direction:column; gap:1rem;">
+                <div class="panel-header" style="margin-bottom:0;">
+                    <div>
+                        <h2 class="panel-title">Mapa Completo del Mástil (Trastes 0 al 12)</h2>
+                        <p class="panel-subtitle">Toca cualquier traste para escuchar la nota exacta en afinación estándar (Mi La Re Sol Si Mi · E A D G B E).</p>
+                    </div>
+                    <label class="toggle-pill">
+                        <input id="onlyNaturalsToggle" type="checkbox">
+                        <span>Destacar solo notas naturales</span>
+                    </label>
+                </div>
+
+                <div id="fretboardNoteInspector" class="panel-inset" style="font-size:0.84rem; color:var(--text-secondary);">
+                    Selecciona una nota arriba o haz clic en cualquier cuerda y traste del mástil para ver su ficha y escuchar su afinación.
+                </div>
+
+                <div id="interactiveFretboardHost"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal de detalle ampliado de acorde -->
+    <div id="chordDetailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Detalle del acorde">
+        <div id="chordDetailBody" class="modal-box"></div>
+    </div>
+
+    <footer id="appFooter"></footer>
+
+    <script type="module" src="../js/pages/chords-reference.js"></script>
+</body>
+</html>
